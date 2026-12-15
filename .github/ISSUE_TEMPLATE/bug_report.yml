@@ -1,0 +1,53 @@
+name: Bug report
+description: Something does not work, or gives a wrong or strange result
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. This is a proof of concept, so a short report with the device and browser is already a big help.
+        Please do not include personal information. A higher score does not guarantee a visit to a place: see "Limits" in the README.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you saw, and what you expected instead.
+    validations:
+      required: true
+  - type: dropdown
+    id: instance
+    attributes:
+      label: Instance
+      options:
+        - pr01 (48 places)
+        - t101 (101 places)
+        - Both
+        - Not about one instance
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Device, system version and browser
+      description: >-
+        For example "iPad mini 6, iPadOS 18.1, Safari, opened from the Home Screen" or "Windows 11 laptop, Chrome".
+        Say whether it was the public demo or your own copy. For the Python scripts, give the system and the Python
+        version instead.
+    validations:
+      required: true
+  - type: dropdown
+    id: connection
+    attributes:
+      label: Connection when it happened
+      options:
+        - Online, first visit
+        - Online, page already saved on the device
+        - Offline (airplane mode), page saved on the device
+        - Not sure
+        - Not about the page (export, tests, scripts)
+    validations:
+      required: true
+  - type: textarea
+    id: more
+    attributes:
+      label: Anything else
+      description: Search setting (greedy or beam width), whether you edited the day, error text, a screenshot of the page only.
