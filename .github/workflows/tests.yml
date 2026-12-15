@@ -1,0 +1,37 @@
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:   # adds a manual "Run workflow" button
+
+jobs:
+  pytest:
+    runs-on: ubuntu-latest
+    env:
+      OPTW_RL: ${{ github.workspace }}/optw_rl
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Fetch the authors' code and weights (the commit in routing/official.py)
+        uses: actions/checkout@v7
+        with:
+          repository: mustelideos/optw_rl
+          ref: a21f70183b6a92bbfa71fa67b8cbb36b59888dcf
+          path: optw_rl
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v8.1.0
+        with:
+          enable-cache: true   # cache downloaded packages between runs, keyed on uv.lock
+
+      - name: Install the project (exactly as locked)
+        run: uv sync --locked
+
+      - name: Run tests
+        run: uv run pytest

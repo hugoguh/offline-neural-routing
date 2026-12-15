@@ -1,0 +1,10 @@
+commit a21f70183b6a92bbfa71fa67b8cbb36b59888dcf
+cmd .venv/bin/python inference_optw_rl.py --instance t101 --model_name article --sample_type corr_samp --infe_type gr --device cpu
+Loading model for instance t101 ...
+Infering route for benchmark instance...
+----------------------------------------
+route: [0, 68, 29, 8, 76, 3, 62, 7, 61, 24, 97, 46, 16, 69, 15, 33, 39, 99, 9, 57, 13, 60, 28, 74, 0]
+total score: 397
+inference time: 57 ms
+----------------------------------------
+exit 0

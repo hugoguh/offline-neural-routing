@@ -1,0 +1,37 @@
+[project]
+name = "offline-neural-routing"
+version = "0.1.0"
+description = "A neural routing solver running offline in the browser with ONNX"
+readme = "README.md"
+requires-python = ">=3.14"
+dependencies = [
+    "numpy>=2.5.3",
+    "onnx>=1.23.0",
+    "onnxruntime>=1.30.0",
+    "onnxscript>=0.7.2",
+    "torch>=2.14.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.1.1",
+]
+maenvs = [
+    "maenvs4vrp",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = ["-ra", "--strict-markers"]  # show a summary of skips/failures; reject unknown markers
+
+# Optional but recommended for CI: on Linux, PyPI torch includes CUDA (several GB).
+# This makes Linux (GitHub Actions) use the much smaller CPU-only build. macOS is unaffected.
+[tool.uv.sources]
+torch = [{ index = "pytorch-cpu", marker = "sys_platform == 'linux'" }]
+maenvs4vrp = { git = "https://github.com/MAL4VRP/maenvs4vrp", rev = "c91dd7d" }
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true

@@ -1,0 +1,10 @@
+commit a21f70183b6a92bbfa71fa67b8cbb36b59888dcf
+cmd .venv/bin/python inference_optw_rl.py --instance pr01 --model_name article --sample_type uni_samp --infe_type bs --device cpu
+Loading model for instance pr01 ...
+Infering route for benchmark instance...
+----------------------------------------
+route: [0, 9, 24, 47, 12, 38, 30, 2, 32, 37, 10, 45, 11, 28, 1, 16, 36, 31, 35, 34, 22, 7, 0]
+total score: 308
+inference time: 584 ms
+----------------------------------------
+exit 0
