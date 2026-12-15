@@ -6,6 +6,9 @@ on:
   pull_request:
   workflow_dispatch:   # adds a manual "Run workflow" button
 
+permissions:
+  contents: read   # the job only reads the code
+
 jobs:
   pytest:
     runs-on: ubuntu-latest
