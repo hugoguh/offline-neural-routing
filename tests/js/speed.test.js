@@ -131,6 +131,7 @@ test("a test that stops with an error still shows what it has", async () => {
   p.send({ type: "error", text: "no memory" });
   assert.strictEqual(p.$("output").hidden, false);
   assert.match(p.$("result").value, /NOT FINISHED/);
+  assert.match(p.$("result").value, /Stopped by an error: no memory/);
 });
 
 test("the screen is kept on during the test, again after the page returns, and let go at the end", async () => {
@@ -152,4 +153,8 @@ test("without a clipboard, the whole text is selected and copied, and the box sh
   await p.$("copy").onclick(); // the stand-in navigator has no clipboard
   assert.deepStrictEqual([...p.$("result").selected], [0, p.$("result").value.length]);
   assert.strictEqual(p.$("copy").textContent, "Selected: now copy it");
+});
+
+test("a browser that will not say whether a copy is saved does not stop the test", async () => {
+  assert.strictEqual(await updatePending({ getRegistration: async () => { throw new Error("refused"); } }), false);
 });

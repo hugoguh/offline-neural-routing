@@ -22,13 +22,14 @@
     return { name: name(row), a, b, ratio: a / b, check: problems.join(", ") || `score ${row.score}` };
   }
 
-  /** The text to copy. info: {device, agent, cores, relaxed, date}. */
+  /** The text to copy. info: {device, agent, cores, relaxed, date, error}. */
   function report(info, rows, finished) {
     const lines = [
       `Speed test, version ${VERSION}, ${info.date}${finished ? "" : " (NOT FINISHED)"}`,
       `Device: ${info.device || "unknown"}`, `Browser: ${info.agent}`,
       `Cores: ${info.cores ?? "unknown"}, relaxed SIMD: ${info.relaxed ? "yes" : "no"}`,
     ];
+    if (info.error) lines.push(`Stopped by an error: ${info.error}`);
     for (const row of rows) {
       const s = summary(row), [a, b] = labels(row);
       lines.push("", `${s.name}: ${a} ${time(s.a)}, ${b} ${time(s.b)}, ${s.ratio.toFixed(2)}x, ${s.check}`);
@@ -42,7 +43,8 @@
 
   // A downloaded but waiting version means this page may mix old stored files with new ones.
   async function updatePending(container) {
-    const registration = await container?.getRegistration();
+    // Some browsers refuse the question, for example with storage turned off: then there is no saved copy to mix with.
+    const registration = await container?.getRegistration().catch(() => undefined);
     if (!registration) return false;
     await registration.update().catch(() => {}); // offline: the stored copy is all there is
     return Boolean(registration.installing || registration.waiting);
@@ -110,13 +112,15 @@
         $("copy").textContent = "Copy results";
         show();
       };
-      worker.onerror = (e) => {
-        stop(`The test stopped: ${e.message || "the worker did not start"}`, worker);
+      const fail = (text) => {
+        info.error = text;
+        stop(`The test stopped: ${text}`, worker);
         end();
       };
+      worker.onerror = (e) => fail(e.message || "the worker did not start");
       worker.onmessage = ({ data }) => {
         if (data.type === "status") $("status").textContent = data.text;
-        if (data.type === "error") stop(`The test stopped: ${data.text}`, worker);
+        if (data.type === "error") fail(data.text);
         if (data.type === "row") {
           const row = { ...data.row, hidden };
           hidden = document.hidden;
@@ -134,7 +138,7 @@
           finished = true;
           stop("Finished. Please copy the results below and send them back.", worker);
         }
-        if (data.type === "done" || data.type === "error") end();
+        if (data.type === "done") end();
       };
       worker.postMessage("go");
     };
