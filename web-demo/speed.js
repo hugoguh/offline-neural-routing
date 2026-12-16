@@ -69,7 +69,13 @@
       lock = null;
     };
 
-    const show = () => { $("result").value = report({ ...info, device: $("device").value }, rows, finished); };
+    // The box grows to show all of its text, so that there is nothing to scroll inside it.
+    const show = () => {
+      const box = $("result");
+      box.value = report({ ...info, device: $("device").value }, rows, finished);
+      box.style.height = "auto";
+      box.style.height = `${box.scrollHeight + 4}px`;
+    };
     const stop = (text, worker) => {
       worker?.terminate();
       running = false;
@@ -138,8 +144,11 @@
         await navigator.clipboard.writeText($("result").value);
         $("copy").textContent = "Copied";
       } catch {
-        $("result").select(); // no clipboard over plain HTTP
-        $("copy").textContent = "Selected: now copy it";
+        // Over plain HTTP there is no clipboard API: select all of the text and copy the selection the older way.
+        const box = $("result");
+        box.focus();
+        box.setSelectionRange(0, box.value.length);
+        $("copy").textContent = document.execCommand?.("copy") ? "Copied" : "Selected: now copy it";
       }
     };
   }

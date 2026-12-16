@@ -86,7 +86,8 @@ test("a version that is waiting stops the test, and no saved copy does not", asy
 function page() {
   const elements = {}, listeners = {}, locks = [];
   const element = () => ({ hidden: false, textContent: "", value: "", append() {}, appendChild: (e) => e,
-    replaceChildren() {}, select() {} });
+    replaceChildren() {}, style: {}, scrollHeight: 300, focus() {},
+    setSelectionRange(from, to) { this.selected = [from, to]; } });
   const $ = (id) => (elements[id] ??= element());
   const document = { hidden: false, getElementById: $, createElement: element,
     addEventListener: (type, listener) => (listeners[type] = listener) };
@@ -141,4 +142,14 @@ test("the screen is kept on during the test, again after the page returns, and l
   assert.strictEqual(p.locks.length, 2);
   p.send({ type: "done" });
   assert.strictEqual(p.locks.at(-1).released, true);
+});
+
+test("without a clipboard, the whole text is selected and copied, and the box shows all of it", async () => {
+  const p = page();
+  await p.$("run").onclick();
+  p.send({ type: "done" });
+  assert.strictEqual(p.$("result").style.height, "304px");
+  await p.$("copy").onclick(); // the stand-in navigator has no clipboard
+  assert.deepStrictEqual([...p.$("result").selected], [0, p.$("result").value.length]);
+  assert.strictEqual(p.$("copy").textContent, "Selected: now copy it");
 });
