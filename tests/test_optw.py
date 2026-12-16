@@ -31,6 +31,12 @@ def exported(tmp_path_factory):
     return {region: pointer_network.export(region, out / f"{region}.onnx") for region in official.REGIONS}
 
 
+def test_the_exports_declare_the_pinned_opset(exported, tmp_path):
+    for path in [*exported.values(), rules.export(tmp_path / "state.onnx")]:
+        versions = {entry.domain: entry.version for entry in onnx.load(str(path)).opset_import}
+        assert versions[""] == 20, path.name
+
+
 def shadow(reference, candidate, diffs, change=lambda inputs: inputs):
     """Return the reference outputs; record how far the candidate is on the same inputs."""
 

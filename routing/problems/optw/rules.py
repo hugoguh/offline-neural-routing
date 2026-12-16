@@ -10,7 +10,7 @@ import torch
 from torch import nn
 from torch.export import Dim
 
-from routing.onnx_file import strip_metadata
+from routing.onnx_file import OPSET, strip_metadata
 
 INPUTS = ["nodes", "dist", "current", "chosen", "time", "mask", "advance", "mark", "scale"]
 OUTPUTS = ["current_out", "time_out", "mask_out", "adj_mask", "dynamic", "static"]
@@ -132,6 +132,7 @@ def export(path: Path) -> Path:
         State().eval(),
         example_inputs(),
         dynamo=True,
+        opset_version=OPSET,
         input_names=INPUTS,
         output_names=OUTPUTS,
         dynamic_shapes={
@@ -146,7 +147,6 @@ def export(path: Path) -> Path:
             "scale": None,
         },
     )
-    program.optimize()
     for value in program.model.graph.inputs:
         if value.name in ("current", "mask", "nodes") and isinstance(value.shape[0], int):
             raise RuntimeError(f"export froze a dimension of {value.name!r}")

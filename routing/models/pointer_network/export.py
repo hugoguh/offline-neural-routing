@@ -9,7 +9,7 @@ from torch import nn
 from torch.export import Dim
 
 from routing import official
-from routing.onnx_file import strip_metadata
+from routing.onnx_file import OPSET, strip_metadata
 
 INPUTS = ["static", "dynamic", "prev_enc", "adj_mask", "dec_input", "h", "c", "mask", "first"]
 OUTPUTS = ["policy", "h_out", "c_out", "enc"]
@@ -98,6 +98,7 @@ def export(region: str, path: Path) -> Path:
         Step(net).eval(),
         example_inputs(),
         dynamo=True,
+        opset_version=OPSET,
         input_names=INPUTS,
         output_names=OUTPUTS,
         dynamic_shapes={
@@ -112,7 +113,6 @@ def export(region: str, path: Path) -> Path:
             "first": None,
         },
     )
-    program.optimize()
     for value in program.model.graph.inputs:
         if value.name != "first" and isinstance(value.shape[0], int):
             raise RuntimeError(f"export froze the batch dimension of {value.name!r}")
