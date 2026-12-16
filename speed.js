@@ -1,7 +1,7 @@
 // The speed test page (speed.html): runs speed-worker.js, shows the times and makes the text to send back.
 // Nothing is sent from here. scripts/build_site.py writes the site's version in place of the word below.
 (function (root) {
-  const VERSION = "cf5c326d85a0";
+  const VERSION = "17a6a97705ec";
 
   const median = (values) => {
     const sorted = [...values].sort((a, b) => a - b), mid = sorted.length >> 1;
