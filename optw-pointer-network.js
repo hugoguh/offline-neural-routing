@@ -9,12 +9,13 @@
   /**
    * sessions: {state, model}. instance: {nodes, dist, h0, c0}. width: null for greedy.
    * hooks: progress(step, time) after each step, with the earliest current time of the unfinished beams (undefined
-   * when all are finished). For tests: choose(step, chosen, sequences), state(out, feeds, sequences).
+   * when all are finished). options: {skipClosed}, see models/pointer-network.js.
+   * For tests: choose(step, chosen, sequences), state(out, feeds, sequences).
    * Returns {score, route, sequences}.
    */
-  async function decode(ort, sessions, instance, width = null, hooks = {}) {
+  async function decode(ort, sessions, instance, width = null, hooks = {}, options = {}) {
     const problem = optwProblem(ort, sessions.state, instance, hooks.state);
-    const model = pointerNetwork(ort, sessions.model, instance);
+    const model = pointerNetwork(ort, sessions.model, instance, options);
     const result = await search(problem, model, width, {
       choose: hooks.choose,
       progress: hooks.progress && ((k, observation, rows) => hooks.progress(k, problem.clock(observation, rows))),
