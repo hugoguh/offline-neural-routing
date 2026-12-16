@@ -4,6 +4,9 @@ from pathlib import Path
 
 import onnx
 
+# Set in every export, so that a newer PyTorch cannot change it by itself.
+OPSET = 20
+
 
 def strip_metadata(path: Path) -> None:
     """Remove the exporter's debugging notes, which include the source paths of the computer that ran it."""
