@@ -18,7 +18,8 @@ ICONS = ["icon-180.png", "icon-192.png", "icon-512.png"]
 # path in the site -> source file. The site is flat, so that the page loads each script by its name alone.
 SOURCES = {
     **{name: ROOT / "web-demo" / name
-       for name in ["index.html", "app.js", "worker.js", "schedule.js", "manifest.webmanifest"]},
+       for name in ["index.html", "app.js", "worker.js", "schedule.js", "manifest.webmanifest",
+                    "speed.html", "speed.js", "speed-worker.js"]},
     **{name: ROOT / "js" / name for name in ["tensors.js", "search.js", "optw-pointer-network.js"]},
     "optw.js": ROOT / "js" / "problems" / "optw.js",
     "optw-edit.js": ROOT / "js" / "problems" / "optw-edit.js",
@@ -48,6 +49,9 @@ def build(out: Path = SITE, sources: dict = SOURCES) -> list[str]:
     assets = ["./", *sorted(sources)]
     worker = template.replace("__VERSION__", digest.hexdigest()[:12]).replace("__ASSETS__", json.dumps(assets))
     (out / "sw.js").write_text(worker)
+    if "speed.js" in sources:  # the speed test shows and reports which version it timed
+        page = out / "speed.js"
+        page.write_text(page.read_text().replace("__VERSION__", digest.hexdigest()[:12]))
     (out / ".nojekyll").touch()  # GitHub Pages: serve the files as they are, without the Jekyll step
     return [*sorted(sources), "sw.js"]
 

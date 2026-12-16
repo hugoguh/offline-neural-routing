@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Speed test: offline neural routing</title>
+  <link rel="icon" href="icons/icon-192.png">
+  <style>
+    :root { color-scheme: light dark; }
+    body { margin: 0 auto; max-width: 720px; padding: 16px; font: 16px/1.5 system-ui, sans-serif; }
+    h1 { font-size: 22px; }
+    button, input { font: inherit; padding: 10px 16px; }
+    input, textarea { box-sizing: border-box; width: 100%; }
+    table { border-collapse: collapse; width: 100%; font-size: 14px; font-variant-numeric: tabular-nums; }
+    th, td { text-align: left; padding: 4px 6px; border-bottom: 1px solid #8886; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <h1>How fast is the route solver on this device?</h1>
+  <p>It takes a few minutes. Before you start: charge the device, turn Low Power Mode off, and keep this page open with
+    the screen on. Nothing is sent anywhere: at the end you copy the results and send them yourself.</p>
+  <p><label>Which device is this? <input id="device" placeholder="for example iPhone 11, iOS 26"></label></p>
+  <p><button id="run">Run the test</button></p>
+  <p id="status" role="status"></p>
+  <table id="table" hidden>
+    <thead><tr><th>Test</th><th>Skipping off</th><th>Skipping on</th><th>Faster</th><th>Check</th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+  <div id="output" hidden>
+    <p><button id="copy">Copy results</button></p>
+    <textarea id="result" rows="14" readonly></textarea>
+  </div>
+  <p><small>"Control" times the same setting twice, to show the noise. Version <span id="version"></span>.
+    <a href="./">The demo</a></small></p>
+  <script src="speed.js"></script>
+</body>
+</html>
