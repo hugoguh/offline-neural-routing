@@ -39,6 +39,10 @@ def test_every_file_the_page_loads_is_in_the_site():
     wanted = re.findall(r'<script src="([^"]+)"', page) + re.findall(r'<link [^>]*href="([^"]+)"', page)
     wanted += re.findall(r'"([\w./-]+\.js)"', worker.split(");")[0]) + [icon["src"] for icon in manifest["icons"]]
     wanted += ["worker.js", "models/state.onnx", "models/optw_pr01.onnx", "models/problem_t101.json"]
+    speed = (ROOT / "web-demo" / "speed.html").read_text()
+    speed_worker = (ROOT / "web-demo" / "speed-worker.js").read_text()
+    wanted += re.findall(r'<script src="([^"]+)"', speed) + re.findall(r'<link [^>]*href="([^"]+)"', speed)
+    wanted += re.findall(r'"([\w./-]+\.js)"', speed_worker.split(");")[0]) + ["speed-worker.js"]
     assert not [name for name in wanted if name not in build_site.SOURCES]
     assert all(path.is_file() for name, path in build_site.SOURCES.items() if not name.endswith((".onnx", ".json")))
 
@@ -73,6 +77,7 @@ def test_the_built_site_stores_every_file_and_changes_version_with_them(tmp_path
     assert assets == ["./", *sorted(set(on_disk) - {"sw.js"})]
     build_site.build(site, sources)
     assert stored_list(site)[1] == version
+    assert f'VERSION = "{version}"' in (site / "speed.js").read_text()
     (tmp_path / "optw_pr01.onnx").write_text("other weights")
     build_site.build(site, sources)
     assert stored_list(site)[1] != version
@@ -115,7 +120,7 @@ def test_nothing_is_accepted_from_the_page(url):
 
 
 def test_the_page_sends_nothing():
-    for name in ["app.js", "worker.js"]:
+    for name in ["app.js", "worker.js", "speed.js", "speed-worker.js"]:
         assert "POST" not in (ROOT / "web-demo" / name).read_text()
 
 
