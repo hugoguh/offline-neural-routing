@@ -68,7 +68,7 @@ collecting the highest total score. There is not time for every place.
 - Gives the same scores as the authors' PyTorch code: `pr01` 306 greedy and 308 with 128 beams; `t101` 397 and 399.
 
 Solve times on an iPad mini 6 (iPadOS 26.4, Safari, WebAssembly, one thread), each the median of repeated back-to-back
-runs. A single solve after a pause can take up to about 0.1 s longer.
+runs.
 
 | | greedy | 16 beams | 32 | 64 | 128 |
 |---|---|---|---|---|---|
@@ -78,8 +78,8 @@ runs. A single solve after a pause can take up to about 0.1 s longer.
 ## Offline use
 
 On first load the page saves every file on the device (about 18 MB, mostly the ONNX runtime), and then opens and
-solves without a connection. Tested in airplane mode on an iPad mini 6, on an iPhone 17 Pro and on an iPhone 11, and in
-desktop Chrome.
+solves without a connection. Tested in airplane mode on an iPad mini 6 and in desktop Chrome; an earlier version was also
+tested on an iPhone 17 Pro and an iPhone 11.
 
 Browsers allow this only over HTTPS, or from `127.0.0.1` on the same computer:
 
