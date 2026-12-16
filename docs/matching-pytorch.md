@@ -14,6 +14,7 @@ instances of the demo, `pr01` and `t101`.
 | Network, step by step | on the same inputs, ONNX probabilities stay within a limit of PyTorch's | Python | [test_optw.py](../tests/test_optw.py) |
 | Whole solutions | with the authors' search and rules, the ONNX network gives the same score and visit sequences | Python | [test_optw.py](../tests/test_optw.py) |
 | Everything in JavaScript | each step keeps the same candidates as PyTorch, and the routes match | Node | [test_optw_js.py](../tests/test_optw_js.py) |
+| Skipping closed places, as the page does | the same score, route and visit sequences as with every place sent, on the benchmark and on random days | Node | [test_skip.py](../tests/test_skip.py) |
 
 **How close is close enough?** The rules are simple arithmetic and match exactly; the network's 32-bit results differ in
 the last digits between libraries. The limit on probabilities is therefore measured: three times the gap between PyTorch

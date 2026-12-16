@@ -46,7 +46,7 @@ onmessage = async ({ data: { region, width, id, edit } }) => {
         steps = k;
         postMessage({ id, type: "progress", fraction: routes.progress(problem, time) });
       },
-    });
+    }, { skipClosed: true }); // send the network only the open places: see pointer-network.js
     postMessage({ id, type: "done", score: result.score, route: result.route, steps, loadMs,
       totalMs: performance.now() - t1 });
   } catch (e) {

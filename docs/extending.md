@@ -48,6 +48,11 @@ The search talks to a **problem** and a **model** only through these, described 
   (as `routing/problems/optw/rules.py` does), and a model adapter that reads its state. `tests/js/search.test.js` does this with a
   small made-up problem.
 
+**Skipping closed places** (`skipClosed` in `js/models/pointer-network.js`, on in the page) sends the network only the
+places still open. It is exact, up to 32-bit rounding, only if open places never read closed ones, a closed place never
+reopens, and a closed place has probability 0. That holds for this model and the OPTW. It would not hold where a place
+can reopen, such as a customer who fits in the vehicle again after it returns to the depot.
+
 What you would also have to change: a file like `js/optw-pointer-network.js`, which connects the two; the export scripts; the file list in
 `scripts/build_site.py`; the list of scripts that `web-demo/worker.js` imports; and the page (`web-demo/`), whose map, day chart,
 edit controls and `SCORES` (how a random day draws scores for each instance) are specific to the OPTW.
