@@ -10,24 +10,33 @@ const floats = (dims, value) =>
   new ort.Tensor("float32", Float32Array.from({ length: dims.reduce((a, b) => a * b) }, (_, i) => value(i)), dims);
 
 // 20 beams over 5 places, so two groups. Static holds the place's number and dynamic the beam's, so that the stand-in
-// can say which beam and place each row is.
+// can say which beam and place each row is. The open places have gaps (every non-empty subset differs), so that a
+// place's position among the open ones is not its number; connections and memory differ by beam and place.
 const BEAMS = 20, NODES = 5;
-const openPlaces = (b) => [...Array(NODES).keys()].filter((i) => i <= (b * 7) % NODES);
+const openPlaces = (b) => [...Array(NODES).keys()].filter((i) => ((1 + ((b * 7) % 31)) >> i) & 1);
+const current = (b) => openPlaces(b).at(-1);
+const connected = (b, i, j) => Number((b * 7 + i * 3 + j) % 4 !== 0);
+const remembered = (b, i) => 100 * (b + 1) + i; // the previous encoder output
 
 function inputs() {
   const mask = new Uint8Array(BEAMS * NODES);
   for (let b = 0; b < BEAMS; b++) for (const i of openPlaces(b)) mask[b * NODES + i] = 1;
+  const adjacency = Uint8Array.from({ length: BEAMS * NODES * NODES },
+    (_, k) => connected(Math.floor(k / (NODES * NODES)), Math.floor(k / NODES) % NODES, k % NODES));
   const observation = {
     static: floats([NODES, 7], (k) => Math.floor(k / 7)),
     dynamic: floats([BEAMS, NODES, 8], (k) => Math.floor(k / (NODES * 8))),
-    adjacency: new ort.Tensor("uint8", new Uint8Array(BEAMS * NODES * NODES).fill(1), [BEAMS, NODES, NODES]),
+    adjacency: new ort.Tensor("uint8", adjacency, [BEAMS, NODES, NODES]),
     mask: new ort.Tensor("uint8", mask, [BEAMS, NODES]),
-    current: { data: new BigInt64Array(BEAMS) },
+    current: { data: BigInt64Array.from({ length: BEAMS }, (_, b) => BigInt(current(b))) },
   };
   const memory = {
     h: floats([BEAMS, HIDDEN], (k) => Math.floor(k / HIDDEN)),
     c: floats([BEAMS, HIDDEN], (k) => -Math.floor(k / HIDDEN)),
-    encoded: floats([BEAMS, NODES, HIDDEN], (k) => Math.floor(k / HIDDEN)),
+    encoded: floats([BEAMS, NODES, HIDDEN], (k) => {
+      const row = Math.floor(k / HIDDEN);
+      return remembered(Math.floor(row / NODES), row % NODES);
+    }),
   };
   return { observation, memory };
 }
@@ -58,11 +67,19 @@ test("only open places are sent, in groups of similar size, padded so that paddi
     for (let x = 0; x < size; x++) {
       const open = Array.from(feeds.mask.data.subarray(x * places, (x + 1) * places)).filter(Boolean).length;
       const beam = feeds.h.data[x * HIDDEN];
-      assert.strictEqual(open, openPlaces(beam).length);
+      const list = openPlaces(beam);
+      assert.strictEqual(open, list.length);
       counts.push(open);
+      assert.strictEqual(feeds.dec_input.data[x * HIDDEN], remembered(beam, current(beam)), `row ${x}`);
+      for (let k = 0; k < open; k++) {
+        const at = x * places + k;
+        assert.strictEqual(feeds.static.data[at * 7], list[k], `row ${x}, ${k}`);
+        assert.strictEqual(feeds.dynamic.data[at * 8], beam, `row ${x}, ${k}`);
+        assert.strictEqual(feeds.prev_enc.data[at * HIDDEN + HIDDEN - 1], remembered(beam, list[k]), `row ${x}, ${k}`);
+      }
       for (let k = 0; k < places; k++) {
         for (let l = 0; l < places; l++) {
-          const expected = k < open && l < open ? 1 : Number(k === l);
+          const expected = k < open && l < open ? connected(beam, list[k], list[l]) : Number(k === l);
           assert.strictEqual(feeds.adj_mask.data[(x * places + k) * places + l], expected, `row ${x}, ${k}, ${l}`);
         }
       }

@@ -9,7 +9,8 @@
   /**
    * sessions: {state, model}. instance: {nodes, dist, h0, c0}. width: null for greedy.
    * hooks: progress(step, time) after each step, with the earliest current time of the unfinished beams (undefined
-   * when all are finished). options: {skipClosed}, see models/pointer-network.js. For tests: choose(step, chosen, sequences), state(out, feeds, sequences).
+   * when all are finished). options: {skipClosed}, see models/pointer-network.js.
+   * For tests: choose(step, chosen, sequences), state(out, feeds, sequences).
    * Returns {score, route, sequences}.
    */
   async function decode(ort, sessions, instance, width = null, hooks = {}, options = {}) {
