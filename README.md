@@ -67,12 +67,13 @@ collecting the highest total score. There is not time for every place.
 - Lets you change the score of any place and when the day starts and ends, or draw a random day (checked to be neither impossible nor cramped). The model was trained on random scores and days like these; place positions and opening hours stay as in the benchmark. The times and scores are scaled with the benchmark's constants, as in the authors' training and their runs on sampled days, so an edited day is read as such a day is. A higher score does not guarantee a visit: the place may not be worth the detour.
 - Gives the same scores as the authors' PyTorch code: `pr01` 306 greedy and 308 with 128 beams; `t101` 397 and 399.
 
-Solve times on an iPad mini 6, offline in airplane mode (WebAssembly, one thread, one run each):
+Solve times on an iPad mini 6 (iPadOS 26.4, Safari, WebAssembly, one thread), each the median of repeated back-to-back
+runs. A single solve after a pause can take up to about 0.1 s longer.
 
 | | greedy | 16 beams | 32 | 64 | 128 |
 |---|---|---|---|---|---|
-| `pr01` (48 places) | 0.06 s | 0.39 s | 0.74 s | 1.4 s | 2.7 s |
-| `t101` (101 places) | 0.11 s | 0.97 s | 1.9 s | 3.7 s | 7.5 s |
+| `pr01` (48 places) | 0.02 s | 0.21 s | 0.38 s | 0.63 s | 1.0 s |
+| `t101` (101 places) | 0.04 s | 0.58 s | 1.1 s | 2.3 s | 4.5 s |
 
 ## Offline use
 

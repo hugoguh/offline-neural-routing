@@ -24,7 +24,8 @@ function worker({ failModel = 0, status = 200 } = {}) {
     } } },
     fetch: async (url) => { fetched.push(url); return { ok: problemStatus === 200, status: problemStatus,
       json: async () => ({ nodes: [0, 0, 0, 0, 100, 0, 100], dist: [0] }) }; },
-    optw: { decode: async (_ort, sessions, problem, width, hooks) => { decoded.push({ sessions, problem, width }); hooks.progress(1, 0);
+    optw: { decode: async (_ort, sessions, problem, width, hooks, options) => { decoded.push({ sessions, problem, width, options });
+      hooks.progress(1, 0);
       return { score: 1, route: [0], sequences: [] }; } },
     optwEdit: { apply: (base, edit) => ({ ...base, edited: edit }) },
     routes: { progress: () => 0.5 },
@@ -80,5 +81,6 @@ test("a solve plans on the visitor's edited day, and a plain solve on the benchm
   assert.deepStrictEqual(w.decoded[0].problem.edited, edit);
   assert.strictEqual(w.decoded[0].width, 16);
   assert.strictEqual(w.decoded[1].problem.edited, undefined);
+  assert.ok(w.decoded.every((d) => d.options.skipClosed), "closed places are skipped");
   assert.deepStrictEqual(w.posted.filter((m) => m.id === 1).map((m) => m.type), ["problem", "progress", "done"]);
 });
